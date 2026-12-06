@@ -1,0 +1,140 @@
+{
+  "topic_id": "GRD-03",
+  "title": "Grid Frequency Volatility Analysis",
+  "standardization": {
+    "initial_rows": 208978,
+    "conversion_failures": 0
+  },
+  "filtering": {
+    "after_filter_rows": 60480,
+    "filter_rule": "January 1\u20137, 2023 Microgrid Bus Telemetry (MG-LV-MSB Frequency vs. GE Active Power)"
+  },
+  "cleaning": {
+    "duplicates_removed": 0,
+    "missing_rows_dropped": 0,
+    "invalid_values_removed": 0,
+    "iqr_outliers_flagged": 3335,
+    "iqr_fences_hz": [
+      59.96001,
+      60.03999
+    ],
+    "final_row_count": 60480
+  },
+  "statistics": {
+    "frequency_hz": {
+      "count": 60480,
+      "mean": 60.00125,
+      "median": 60.0,
+      "std": 0.01813,
+      "variance": 0.000329,
+      "iqr": 0.02,
+      "range": 0.14,
+      "skewness": -0.0605
+    },
+    "load_mw": {
+      "count": 60480,
+      "mean": 118.4613,
+      "median": 118.3,
+      "std": 2.81911,
+      "variance": 7.9474,
+      "iqr": 3.8,
+      "range": 22.5,
+      "skewness": 0.1297
+    },
+    "pearson_r": -0.8484,
+    "groups": {
+      "Off-Peak Hours": {
+        "count": 27720,
+        "mean": 60.00093,
+        "median": 60.0,
+        "std": 0.01984,
+        "variance": 0.000394,
+        "iqr": 0.02,
+        "range": 0.13,
+        "skewness": 0.0474
+      },
+      "Peak Hours": {
+        "count": 32760,
+        "mean": 60.00153,
+        "median": 60.0,
+        "std": 0.01654,
+        "variance": 0.000273,
+        "iqr": 0.02,
+        "range": 0.14,
+        "skewness": -0.1945
+      }
+    }
+  },
+  "preview": [
+    {
+      "timestamp": "2023-01-01 00:00:01",
+      "frequency_hz": "60.0",
+      "load_mw": "118.0",
+      "period_group": "Off-Peak Hours",
+      "is_outlier": "False"
+    },
+    {
+      "timestamp": "2023-01-01 00:00:11",
+      "frequency_hz": "60.0",
+      "load_mw": "116.5",
+      "period_group": "Off-Peak Hours",
+      "is_outlier": "False"
+    },
+    {
+      "timestamp": "2023-01-01 00:00:21",
+      "frequency_hz": "60.009998",
+      "load_mw": "118.0",
+      "period_group": "Off-Peak Hours",
+      "is_outlier": "False"
+    },
+    {
+      "timestamp": "2023-01-01 00:00:31",
+      "frequency_hz": "60.0",
+      "load_mw": "116.5",
+      "period_group": "Off-Peak Hours",
+      "is_outlier": "False"
+    },
+    {
+      "timestamp": "2023-01-01 00:00:41",
+      "frequency_hz": "60.009998",
+      "load_mw": "117.800003",
+      "period_group": "Off-Peak Hours",
+      "is_outlier": "False"
+    },
+    {
+      "timestamp": "2023-01-01 00:00:51",
+      "frequency_hz": "60.02",
+      "load_mw": "115.300003",
+      "period_group": "Off-Peak Hours",
+      "is_outlier": "False"
+    },
+    {
+      "timestamp": "2023-01-01 00:01:01",
+      "frequency_hz": "60.02",
+      "load_mw": "114.300003",
+      "period_group": "Off-Peak Hours",
+      "is_outlier": "False"
+    },
+    {
+      "timestamp": "2023-01-01 00:01:11",
+      "frequency_hz": "60.02",
+      "load_mw": "116.5",
+      "period_group": "Off-Peak Hours",
+      "is_outlier": "False"
+    },
+    {
+      "timestamp": "2023-01-01 00:01:21",
+      "frequency_hz": "60.02",
+      "load_mw": "117.300003",
+      "period_group": "Off-Peak Hours",
+      "is_outlier": "False"
+    },
+    {
+      "timestamp": "2023-01-01 00:01:31",
+      "frequency_hz": "60.009998",
+      "load_mw": "116.300003",
+      "period_group": "Off-Peak Hours",
+      "is_outlier": "False"
+    }
+  ]
+}

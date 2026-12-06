@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <span class="badge">Topic ID: {{ summary.topic_id if summary else 'GRD-03' }}</span>
+        <h2>{{ summary.title if summary else 'Grid Frequency Volatility Research Dashboard' }}</h2>
+    </div>
+
+    <form method="POST" action="{{ url_for('dashboard') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn">Run / Refresh Analysis Pipeline</button>
+    </form>
+</div>
+
+{% if error_msg %}
+    <div class="alert-box">
+        <strong>Pipeline Notice:</strong> {{ error_msg }}
+    </div>
+{% endif %}
+
+{% if summary %}
+    <section class="dash-section">
+        <h3>1. Dataset Subset & Cleaning Summary</h3>
+        <p><strong>Filter Applied:</strong> {{ summary.filtering.filter_rule }}</p>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Initial Raw Rows</span>
+                <span class="stat-value">{{ summary.standardization.initial_rows }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Rows After Filter</span>
+                <span class="stat-value">{{ summary.filtering.after_filter_rows }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Duplicates Removed</span>
+                <span class="stat-value">{{ summary.cleaning.duplicates_removed }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Missing / Invalid Dropped</span>
+                <span class="stat-value">{{ summary.cleaning.missing_rows_dropped + summary.cleaning.invalid_values_removed }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">IQR Outliers Flagged</span>
+                <span class="stat-value">{{ summary.cleaning.iqr_outliers_flagged }}</span>
+            </div>
+            <div class="stat-card highlight">
+                <span class="stat-label">Final Cleaned Observations</span>
+                <span class="stat-value">{{ summary.cleaning.final_row_count }}</span>
+            </div>
+        </div>
+        <p class="interpretation">
+            <strong>Cleaning Note:</strong> Timestamp and numeric parsing errors were logged before removing duplicate timestamps 
+            and non-physical frequency values (&lt;45 Hz or &gt;65 Hz). Outliers outside the 1.5×IQR fences 
+            ({{ summary.cleaning.iqr_fences_hz[0] }} Hz to {{ summary.cleaning.iqr_fences_hz[1] }} Hz) were flagged rather than deleted 
+            because transient frequency excursions represent genuine grid events.
+        </p>
+    </section>
+
+    <section class="dash-section">
+        <h3>2. Sample Statistical Results (NumPy, ddof = 1)</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Variable / Group</th>
+                    <th>Count (n)</th>
+                    <th>Mean</th>
+                    <th>Median</th>
+                    <th>Std Dev (s)</th>
+                    <th>Variance (s²)</th>
+                    <th>IQR</th>
+                    <th>Skewness</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Grid Frequency (Hz)</strong></td>
+                    <td>{{ summary.statistics.frequency_hz.count }}</td>
+                    <td>{{ summary.statistics.frequency_hz.mean }} Hz</td>
+                    <td>{{ summary.statistics.frequency_hz.median }} Hz</td>
+                    <td>{{ summary.statistics.frequency_hz.std }} Hz</td>
+                    <td>{{ summary.statistics.frequency_hz.variance }} Hz²</td>
+                    <td>{{ summary.statistics.frequency_hz.iqr }} Hz</td>
+                    <td>{{ summary.statistics.frequency_hz.skewness }}</td>
+                </tr>
+                <tr>
+                    <td><strong>System Load (MW)</strong></td>
+                    <td>{{ summary.statistics.load_mw.count }}</td>
+                    <td>{{ summary.statistics.load_mw.mean }} MW</td>
+                    <td>{{ summary.statistics.load_mw.median }} MW</td>
+                    <td>{{ summary.statistics.load_mw.std }} MW</td>
+                    <td>{{ summary.statistics.load_mw.variance }} MW²</td>
+                    <td>{{ summary.statistics.load_mw.iqr }} MW</td>
+                    <td>{{ summary.statistics.load_mw.skewness }}</td>
+                </tr>
+                {% for grp_name, grp_stats in summary.statistics.groups.items() %}
+                <tr>
+                    <td>Group: {{ grp_name }} (Hz)</td>
+                    <td>{{ grp_stats.count }}</td>
+                    <td>{{ grp_stats.mean }} Hz</td>
+                    <td>{{ grp_stats.median }} Hz</td>
+                    <td>{{ grp_stats.std }} Hz</td>
+                    <td>{{ grp_stats.variance }} Hz²</td>
+                    <td>{{ grp_stats.iqr }} Hz</td>
+                    <td>{{ grp_stats.skewness }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="interpretation">
+            <strong>Correlation & Engineering Interpretation:</strong> The Pearson correlation coefficient between Grid Frequency (Hz) 
+            and System Load (MW) is <strong>r = {{ summary.statistics.pearson_r }}</strong>. Comparing sample standard deviations 
+            between Peak Hours (08:00–20:00) and Off-Peak Hours reveals whether higher daytime demand increases frequency volatility.
+        </p>
+    </section>
+
+    <section class="dash-section">
+        <h3>3. Static Research Visualizations</h3>
+
+        <div class="viz-card">
+            <h4>Figure 1: Grid Frequency Distribution</h4>
+            <img src="{{ url_for('protected_static', filename='fig1_freq_hist.png') }}" alt="Frequency Histogram" class="viz-img">
+            <p class="interpretation">
+                <strong>Analysis Question:</strong> How tightly is measured grid frequency clustered around its central operating value? 
+                The histogram shows central concentration relative to the dashed sample mean line.
+            </p>
+        </div>
+
+        <div class="viz-card">
+            <h4>Figure 2: Peak vs. Off-Peak Operating Variability</h4>
+            <img src="{{ url_for('protected_static', filename='fig2_group_boxplot.png') }}" alt="Group Comparison Boxplot" class="viz-img">
+            <p class="interpretation">
+                <strong>Analysis Question:</strong> Does frequency spread differ between Peak and Off-Peak operating periods? 
+                Box widths (IQR) and whiskers illustrate dispersion and extreme excursions across both periods.
+            </p>
+        </div>
+
+        <div class="viz-card">
+            <h4>Figure 3: Grid Frequency vs. System Load Association</h4>
+            <img src="{{ url_for('protected_static', filename='fig3_freq_load_scatter.png') }}" alt="Frequency vs Load Scatter" class="viz-img">
+            <p class="interpretation">
+                <strong>Analysis Question:</strong> How does system frequency respond across varying load levels (MW)? 
+                Each point pairs a synchronized load measurement with its corresponding grid frequency (r = {{ summary.statistics.pearson_r }}).
+            </p>
+        </div>
+    </section>
+
+    <section class="dash-section">
+        <h3>4. Interactive Data Animations</h3>
+
+        <div class="viz-card">
+            <h4>Animation 1: Sequential Grid Frequency Windows</h4>
+            <iframe src="{{ url_for('protected_animation', filename='anim1_freq_windows.html') }}" width="100%" height="480" frameborder="0"></iframe>
+            <p class="interpretation">
+                <strong>Frame Meaning:</strong> Each frame advances through consecutive 20-sample chronological windows, revealing 
+                short-term frequency oscillations and recovery behavior over time. Use Play/Pause to inspect specific windows.
+            </p>
+        </div>
+
+        <div class="viz-card">
+            <h4>Animation 2: Hourly Load vs. Frequency Dynamics</h4>
+            <iframe src="{{ url_for('protected_animation', filename='anim2_hourly_scatter.html') }}" width="100%" height="480" frameborder="0"></iframe>
+            <p class="interpretation">
+                <strong>Frame Meaning:</strong> Frames progress across hours of the day (0–23), comparing Peak and Off-Peak 
+                load-frequency operating clusters across the diurnal cycle.
+            </p>
+        </div>
+    </section>
+
+    <section class="dash-section">
+        <h3>5. Cleaned Dataset Preview (First 10 Records)</h3>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        {% if summary.preview %}
+                            {% for col in summary.preview[0].keys() %}
+                                <th>{{ col }}</th>
+                            {% endfor %}
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in summary.preview %}
+                        <tr>
+                            {% for val in row.values() %}
+                                <td>{{ val }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% else %}
+    <p>No analysis results found yet. Click <strong>Run / Refresh Analysis Pipeline</strong> above after placing your CSV in <code>data/Jan_2023.csv</code>.</p>
+{% endif %}
+{% endblock %}

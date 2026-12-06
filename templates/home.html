@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero-card">
+    <span class="badge">Topic ID: GRD-03 | Pillar 10: Smart Grid & Power Telemetry</span>
+    <h2>Grid Frequency Volatility & Load Telemetry Analysis</h2>
+    <p>
+        <strong>Engineering Problem:</strong> Electrical power grids must maintain nominal system frequency 
+        (50 Hz or 60 Hz) within strict tolerances. Rapid fluctuations in active load demand or generation 
+        imbalances introduce frequency volatility, which can degrade power quality and trigger protective relays.
+    </p>
+    <p>
+        <strong>Application Purpose:</strong> This Flask web application provides an authenticated research 
+        environment to process measured grid telemetry, apply reproducible NumPy statistical analyses, 
+        compare Peak vs. Off-Peak operating regimes, and inspect interactive frequency visualizations.
+    </p>
+
+    <div style="margin-top: 20px;">
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="btn">Open Research Dashboard</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn">Sign In to Access Dashboard</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Create Account</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

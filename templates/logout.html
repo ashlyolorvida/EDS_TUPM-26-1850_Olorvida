@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-card auth-animate-fade" style="text-align: center;">
+    <div class="pulse-icon">⚡</div>
+    <h2>You Have Signed Out</h2>
+    <p>Your authenticated research session has been safely closed.</p>
+    <p>Protected dashboard routes and telemetry visualizations now require signing in again.</p>
+
+    <div style="margin-top: 20px;">
+        <a href="{{ url_for('login') }}" class="btn">Return to Sign In</a>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+{% endblock %}
